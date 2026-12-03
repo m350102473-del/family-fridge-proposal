@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f0e3">
+  <title>今天先吃什么 · 冰箱食材管理立项提案</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="assets/three.min.js" defer></script>
+  <script src="assets/冰箱纹理.js" defer></script>
+  <script src="fridge-scene.js" defer></script>
+  <script src="assets/餐盘食材.js" defer></script>
+  <script src="plate-scene.js" defer></script>
+  <script src="apple-scene.js" defer></script>
+  <script src="iteration-scene.js" defer></script>
+  <script src="presentation.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#tonight" data-skip>跳到晚餐提案</a>
+  <header class="topbar">
+    <div class="bar-inner">
+      <a href="#top" class="brand" aria-label="家庭冰箱，返回开场">
+        <svg viewBox="0 0 26 34" aria-hidden="true"><rect x="2.5" y="1.5" width="21" height="29" rx="3"/><path d="M3 13h20M7 5.5v4M7 17v5M7 30.5v2M19 30.5v2"/></svg>
+        <b>家庭冰箱</b>
+      </a>
+      <span class="document-name">食材管理立项提案</span>
+      <nav aria-label="提案章节">
+        <a href="#scenario">痛点</a><a href="#comparison">竞品对比</a><a href="#iteration">后续迭代</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="opening" class="journey" aria-labelledby="opening-title" aria-describedby="fridge-description">
+      <div class="stage">
+        <p id="fridge-description" class="visually-hidden">四扇石墨色冰箱门起初合拢。向下滚动或选择“进入冰箱”，镜头前移，门向两侧打开，露出冷藏搁板和蔬菜抽屉。</p>
+        <div class="contact-shadow" aria-hidden="true"></div>
+        <img class="fridge-poster" src="assets/合门冰箱.webp" alt="">
+        <canvas id="fridge-canvas" aria-hidden="true"></canvas>
+        <canvas id="fridge-frames" data-atlas="assets/开门镜头.webp" aria-hidden="true"></canvas>
+        <div class="intro-copy">
+          <p class="when"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v6l4 2"/></svg>周四 · 晚饭前</p>
+          <h1 id="opening-title"><span>今天</span><em>先吃什么</em></h1>
+          <p class="opening-story">昨天买了菜，<br>今天准备做晚饭。</p>
+          <div class="enter-row">
+            <a class="primary enter" href="#tonight" data-enter>进入冰箱 <span aria-hidden="true">→</span></a>
+            <span class="scroll-tip">也可向下滚动</span>
+          </div>
+        </div>
+        <div class="fridge-label" aria-hidden="true"><i></i><span>蔬菜抽屉</span></div>
+        <a class="skip-motion" href="#tonight" data-skip>跳过转场 <span aria-hidden="true">↘</span></a>
+      </div>
+    </section>
+
+    <section id="tonight" class="meal-slot" aria-labelledby="meal-title">
+      <div class="meal-panel">
+        <div class="wrap">
+          <div class="meal-layout">
+            <div class="meal-topline">
+              <p class="when"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v6l4 2"/></svg>周四 18:00 <span>轮到我做晚饭</span></p>
+              <p class="plate-guide" hidden aria-hidden="true"><span aria-hidden="true">↔</span> <span class="mouse-guide">移动鼠标，转动餐盘</span><span class="drag-guide">左右拖动餐盘</span></p>
+            </div>
+            <div class="meal-studio">
+              <h2 id="meal-title" tabindex="-1"><span>今晚先用</span><em>上海青<span class="meal-stop">。</span></em></h2>
+              <figure class="plate-art" data-atlas="assets/餐盘转角.webp" role="img" aria-label="白瓷圆碟盛着炒好的上海青，浅绿菜梗和深绿叶片间点缀着金黄蒜片。">
+                <img class="plate-poster" src="assets/餐盘静帧.webp" width="1000" height="840" alt="">
+                <figcaption id="plate-keys" class="visually-hidden">左右方向键转动餐盘，Home 键回到初始角度。</figcaption>
+              </figure>
+            </div>
+            <div class="meal-notes">
+              <div><p>家人昨天买了三样菜。上海青建议周五用完，比南瓜和胡萝卜都早。</p>
+                <p class="plate-record"><span>周三放入冰箱</span><span>冷藏</span><span>登记数量　1 把</span></p>
+              </div>
+              <a class="primary" href="#reason" data-reason>查看排序依据 <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+          <div class="schedule">
+            <div class="schedule-heading"><h3>建议用完的日子</h3><p>三样食材的日期均为演示设定</p></div>
+            <ol class="days">
+              <li class="today"><span class="day">周四 · 今晚</span><i aria-hidden="true"></i><strong>准备晚饭</strong></li>
+              <li class="first"><span class="day">周五 <small>最早</small></span><i aria-hidden="true"></i><strong>上海青 <span>1 把</span></strong></li>
+              <li><span class="day">周六</span><i aria-hidden="true"></i><strong>南瓜 <span>半个</span></strong></li>
+              <li><span class="day">周日</span><i aria-hidden="true"></i><strong>胡萝卜 <span>2 根</span></strong></li>
+            </ol>
+          </div>
+          <details class="reason" id="reason">
+            <summary>这次怎么排</summary>
+            <p>按建议用完日从早到晚排，上海青在周五，南瓜在周六，胡萝卜在周日。所以今天准备晚饭时，先把上海青列进菜单。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter pain-chapter" id="scenario" aria-labelledby="pain-title">
+      <div class="pain-stage">
+        <div class="wrap pain-inner">
+          <div class="pain-copy">
+            <p class="chapter-name">痛点</p>
+            <h2 id="pain-title">菜买多了，<br><em>哪样会先坏？</em></h2>
+            <p class="pain-story">家里人陆续往冰箱里放菜。轮到我做晚饭，想不起哪样放得最久，就顺手拿了眼前的胡萝卜。</p>
+            <p class="pain-ending">几天后才翻出抽屉里的苹果。果皮起了皱，底下也烂了，只能扔掉。</p>
+          </div>
+        </div>
+        <div class="apple-window" aria-hidden="true">
+          <div class="apple-fruit">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="assets/苹果干瘪.webp">
+              <img class="apple-poster" src="assets/苹果新鲜.webp" width="284" height="576" alt="">
+            </picture>
+            <canvas class="apple-morph" data-atlas="assets/苹果渐变.webp" aria-hidden="true" hidden></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+    <canvas class="apple-ash" aria-hidden="true" hidden></canvas>
+    <div class="chapters wrap">
+      <section class="chapter comparison-chapter" id="comparison" aria-labelledby="comparison-title">
+        <header class="comparison-heading"><p class="chapter-name">竞品对比</p><h2 id="comparison-title">临期食材，<br>每天中午一条提醒</h2></header>
+        <figure class="demo-phone">
+          <div class="iphone-frame">
+            <div class="iphone-screen">
+              <iframe title="鲜有数互动演示，从锁屏提醒开始" loading="lazy" referrerpolicy="no-referrer"
+                      sandbox="allow-scripts allow-forms allow-same-origin"
+                      data-live-src="https://fanjingjingsg-byte.github.io/Amyfan522/freshcue/demo/?view=reminder" data-local-src="assets/freshcue-demo.html?view=reminder"></iframe>
+            </div>
+          </div>
+          <figcaption><a href="https://fanjingjingsg-byte.github.io/Amyfan522/freshcue/demo/" target="_blank" rel="noopener noreferrer">在线打开原演示 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="chapter-body"><dl>
+          <div><dt>有菜的桌面卡片</dt><dd>卡片列出临期食材，点一下就能进入对应页面。</dd></div>
+          <div><dt>鲜存的分次提醒</dt><dd>到期前三天、前一天和到期当天分别提醒，用户可以在通知里直接标记「已吃完」。</dd></div>
+          <div><dt>我们想把提醒合在一起</dt><dd>草莓明天到期，牛奶还有两天。中午 12 点，两样食材出现在同一条锁屏或首屏提醒里。</dd>
+            <dd>点草莓旁的「吃完了」，草莓就从提醒和清单中一起移除。点「我知道了」只收起弹窗，牛奶仍在清单里。</dd></div>
+        </dl><p class="chapter-sources">App Store 资料　<a href="https://apps.apple.com/cn/app/%E6%9C%89%E8%8F%9C-%E6%8B%8D%E7%85%A7%E5%BD%95%E5%85%A5%E7%9A%84%E5%86%B0%E7%AE%B1%E9%A3%9F%E6%9D%90%E7%AE%A1%E7%90%86-%E4%BF%9D%E8%B4%A8%E6%9C%9F%E6%8F%90%E9%86%92/id6762616602" target="_blank" rel="noopener noreferrer">有菜</a> · <a href="https://apps.apple.com/tw/app/%E9%B2%9C%E5%AD%98/id6817602445" target="_blank" rel="noopener noreferrer">鲜存</a></p></div>
+      </section>
+      <section class="chapter iteration-chapter" id="iteration" aria-labelledby="iteration-title">
+        <header class="iteration-heading">
+          <p class="chapter-name">后续迭代</p>
+          <h2 id="iteration-title">拍张照，<em>整袋食材一起记</em></h2>
+          <p>首版帮大家记下食材，快到期时提醒，吃完后更新清单。下一版想再省一步，买菜回来拍一次，一起确认就能入库。</p>
+        </header>
+        <div class="iteration-visual">
+          <figure class="inventory-flow" role="img" aria-label="中央的小冰箱打开四扇门。西兰花、草莓和牛排依次从左边进入冷藏格，再从右边挤出，慢慢消失。">
+            <img class="flow-fridge" src="assets/小冰箱打开.webp" width="392" height="528" alt="">
+            <img class="flow-food" src="assets/入库西兰花.webp" alt="">
+            <img class="flow-food" src="assets/入库草莓.webp" alt="">
+            <img class="flow-food" src="assets/入库牛排.webp" alt="">
+            <canvas class="flow-motion" data-atlas="assets/小冰箱开门.webp" aria-hidden="true" hidden></canvas>
+          </figure>
+          <button class="flow-control" type="button" hidden>播放动画</button>
+        </div>
+        <dl class="iteration-steps">
+          <div><dt>让照片先填一遍</dt><dd>一张照片里有几样食材，就分别列出菜名和数量。包装上的日期拍得清楚，也一起填好。</dd></div>
+          <div><dt>认不准的，点一下改</dt><dd>菜名点选替换，日期也能补填。用同一篮食材复测，看手动改到期日的次数有没有减少。</dd></div>
+          <div><dt>按食材选提醒时间</dt><dd>以后可以为每种食材选提前几天提醒，再看每周因过期而扔掉的食材有没有减少。</dd></div>
+        </dl>
+      </section>
+      <footer><a href="#top">返回冰箱开场 <span aria-hidden="true">↑</span></a></footer>
+    </div>
+  </main>
+</body>
+</html>
