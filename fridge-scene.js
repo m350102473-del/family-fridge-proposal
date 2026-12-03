@@ -348,8 +348,9 @@ window.createFridgeScene = async function createFridgeScene(stage, renderer, dra
   }
 
   const smooth = (lo,hi,x) => {const t=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));return t*t*(3-2*t);};
-  let width=1, height=1, scale=1, centerY=0;
+  let width=1, height=1, scale=1, centerY=0, closedOffsetX=0;
   const topbar=document.querySelector('.topbar');
+  const poster=stage.querySelector('.fridge-poster');
   const drawerPoint=new T.Vector3(...point(550,421,.26));
   const projected=new T.Vector3();
   function resize(w,h) {
@@ -357,6 +358,8 @@ window.createFridgeScene = async function createFridgeScene(stage, renderer, dra
     scale=Math.min((height*.81)/895, (width*.42)/560);
     // The closed silhouette in the angled view sits 10 reference pixels left
     // and 16 down from the optical axis. Align its centre with the poster.
+    const posterBox=poster.getBoundingClientRect(), stageBox=stage.getBoundingClientRect();
+    closedOffsetX=(posterBox.left + posterBox.width/2) - (stageBox.left + width/2);
     centerY=(height+topbar.offsetHeight)/2-16*scale;
     camera.fov=2*Math.atan(height/(2*focal*scale))*180/Math.PI;
     camera.aspect=width/height;
@@ -375,7 +378,7 @@ window.createFridgeScene = async function createFridgeScene(stage, renderer, dra
     const outside=1-smooth(0,.45,p);
     camera.position.set(1.12*outside+.026*align-.042*Math.sin(Math.PI*2*p)*Math.sin(Math.PI*p),eyeY+.23*outside,depth);
     camera.lookAt(.023*align,eyeY+.045*Math.sin(Math.PI*p),-.1-1.9*align);
-    camera.setViewOffset(width,height,-10*scale*outside,(height*.5-centerY)*(1-align),width,height);
+    camera.setViewOffset(width,height,-(10*scale+closedOffsetX)*outside,(height*.5-centerY)*(1-align),width,height);
     drawScene(stage, width, height, 1.7, scene, camera);
     if (p>.28 && p<.53) {
       projected.copy(drawerPoint).project(camera);

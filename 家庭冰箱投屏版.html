@@ -51,6 +51,7 @@ nav [aria-current], a:hover:not(.primary, .brand), footer a:focus-visible { text
 .journey { position: relative; z-index: 1; }
 .stage {
   --closed-height: min(72.75svh, 60.3vw);
+  --closed-center-x: min(54.5%, calc(50% + 64px));
   position: relative; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden;
   background: radial-gradient(ellipse at 50% 39%, #fffbf3 0%, var(--studio) 52%, #ece1d1 100%);
 }
@@ -60,11 +61,11 @@ nav [aria-current], a:hover:not(.primary, .brand), footer a:focus-visible { text
 .stage > .fridge-poster, .stage > #fridge-canvas, #fridge-frames { z-index: 2; }
 .fridge-poster {
   position: absolute; height: var(--closed-height); width: auto;
-  left: 50%; top: calc((100% + var(--bar)) / 2);
+  left: var(--closed-center-x); top: calc((100% + var(--bar)) / 2);
   transform: translate(-50%, -50%); object-fit: contain;
 }
 .contact-shadow {
-  position: absolute; left: 50%; top: var(--shadow-y, calc((100% + var(--bar) + var(--closed-height)) / 2)); width: min(41vh, 33vw); height: max(11px, 2.3vh);
+  position: absolute; left: var(--closed-center-x); top: var(--shadow-y, calc((100% + var(--bar) + var(--closed-height)) / 2)); width: min(41vh, 33vw); height: max(11px, 2.3vh);
   transform: translate(-50%, -50%); background: radial-gradient(ellipse, rgba(65,43,24,.25), rgba(65,43,24,.10) 48%, transparent 74%);
 }
 .stage > #fridge-canvas, #fridge-frames { position: absolute; inset: 0; width: 100%; height: 100%; display: block; visibility: hidden; opacity: var(--model-alpha,1); }
@@ -5101,8 +5102,9 @@ window.createFridgeScene = async function createFridgeScene(stage, renderer, dra
   }
 
   const smooth = (lo,hi,x) => {const t=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));return t*t*(3-2*t);};
-  let width=1, height=1, scale=1, centerY=0;
+  let width=1, height=1, scale=1, centerY=0, closedOffsetX=0;
   const topbar=document.querySelector('.topbar');
+  const poster=stage.querySelector('.fridge-poster');
   const drawerPoint=new T.Vector3(...point(550,421,.26));
   const projected=new T.Vector3();
   function resize(w,h) {
@@ -5110,6 +5112,8 @@ window.createFridgeScene = async function createFridgeScene(stage, renderer, dra
     scale=Math.min((height*.81)/895, (width*.42)/560);
     // The closed silhouette in the angled view sits 10 reference pixels left
     // and 16 down from the optical axis. Align its centre with the poster.
+    const posterBox=poster.getBoundingClientRect(), stageBox=stage.getBoundingClientRect();
+    closedOffsetX=(posterBox.left + posterBox.width/2) - (stageBox.left + width/2);
     centerY=(height+topbar.offsetHeight)/2-16*scale;
     camera.fov=2*Math.atan(height/(2*focal*scale))*180/Math.PI;
     camera.aspect=width/height;
@@ -5128,7 +5132,7 @@ window.createFridgeScene = async function createFridgeScene(stage, renderer, dra
     const outside=1-smooth(0,.45,p);
     camera.position.set(1.12*outside+.026*align-.042*Math.sin(Math.PI*2*p)*Math.sin(Math.PI*p),eyeY+.23*outside,depth);
     camera.lookAt(.023*align,eyeY+.045*Math.sin(Math.PI*p),-.1-1.9*align);
-    camera.setViewOffset(width,height,-10*scale*outside,(height*.5-centerY)*(1-align),width,height);
+    camera.setViewOffset(width,height,-(10*scale+closedOffsetX)*outside,(height*.5-centerY)*(1-align),width,height);
     drawScene(stage, width, height, 1.7, scene, camera);
     if (p>.28 && p<.53) {
       projected.copy(drawerPoint).project(camera);
