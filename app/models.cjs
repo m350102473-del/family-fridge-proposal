@@ -1,4 +1,4 @@
-// Keys and endpoint selection stay on the Mac. Clients may request only the named extraction tasks.
+// Keys and endpoint selection stay on the server. Clients may request only the named extraction tasks.
 const fs=require('node:fs');
 const path=require('node:path');
 const {parseEnv}=require('node:util');
@@ -87,7 +87,7 @@ function setup(){
       json(200,result);
     }catch(e){
       const reason=({401:'密钥验证失败',402:'可用额度不足',403:'模型无权访问',429:'请求过于频繁'})[e.status]||
-        (e.cause?.code?'电脑无法连接 AIHubMix，请检查电脑网络':e.status>=500?'AIHubMix 服务暂时不可用，请稍后重试':'');
+        (e.cause?.code?'暂时无法连接 AIHubMix，请稍后重试':e.status>=500?'AIHubMix 服务暂时不可用，请稍后重试':'');
       if(!cancel.signal.aborted)json(502,{error:reason||(e.name==='TimeoutError'?'模型响应超时':'模型没有返回可用清单')});
     }finally{pending--}
   }

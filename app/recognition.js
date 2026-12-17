@@ -1,10 +1,10 @@
 'use strict';
-// The browser uses a local pairing token or an online access code, never the model key.
+// Online requests use the same-origin server. Only LAN sessions require a pairing token.
 const Recognition=(()=>{
   const online=!!document.querySelector('meta[name="fresh-online"]');
   let token=window.freshAuth||'';
   if(online){
-    try{token=sessionStorage.getItem('freshAccess')||''}catch{}
+    try{sessionStorage.removeItem('freshAccess')}catch{}
   }else if(location.protocol!=='file:'&&!token){
     const pair=/^#pair=([a-f0-9]{48})$/.exec(location.hash);
     try{
@@ -14,25 +14,10 @@ const Recognition=(()=>{
     if(pair)history.replaceState(null,'',location.pathname);
   }
   const desktop=online?!(navigator.userAgentData?.mobile||/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1):['localhost','127.0.0.1'].includes(location.hostname);
-  const guidance=online?'请输入识别访问码':location.protocol==='file:'?'请打开联网版使用千问':desktop?'请在电脑配置模型密钥并重启服务':'请扫描电脑页面上的「手机体验」二维码';
+  const guidance=location.protocol==='file:'?'请打开联网版使用千问':desktop?'请在电脑配置模型密钥并重启服务':'请扫描电脑页面上的「手机体验」二维码';
   const failure=hint=>Object.assign(new Error('无法识别'),{hint});
   const reconnect=online?'请检查网络后重试':desktop?'请确认电脑上的鲜有数服务已启动':'请确认电脑已唤醒、鲜有数仍在运行，手机和电脑连接同一 Wi-Fi';
-  const pairingError=online?'访问码已失效，请重新输入':desktop?'请刷新页面后重试':'手机配对已失效，请重新扫描电脑上的二维码';
-  function disconnect(){
-    if(!online)return;
-    token='';
-    try{sessionStorage.removeItem('freshAccess')}catch{}
-  }
-  async function unlock(value,signal){
-    if(!online)throw failure(guidance);
-    const code=value.toUpperCase().replace(/[\s-]/g,'');
-    if(!/^[A-Z0-9]{20}$/.test(code))throw failure('请输入完整的 20 位访问码');
-    const res=await fetch('/api/fridge?task=ready',{method:'POST',redirect:'error',headers:{'X-Fresh-Session':code},signal});
-    if(res.status!==204)throw failure(res.status===403?'访问码无效，请检查后重试':'识别服务暂不可用，请稍后重试');
-    if(signal.aborted)return;
-    token=code;
-    try{sessionStorage.setItem('freshAccess',code)}catch{}
-  }
+  const pairingError=online?'此页面无法发起识别，请打开在线版再试':desktop?'请刷新页面后重试':'手机配对已失效，请重新扫描电脑上的二维码';
   // Opening the iPhone camera backgrounds Safari. Reconnect to the Mac before
   // uploading. Only the inexpensive probe is retried, never a model request.
   async function readyForUpload(signal){
@@ -59,7 +44,7 @@ const Recognition=(()=>{
       req.open('POST',online?'/api/fridge?task='+task:'/api/extract/'+task);
       req.timeout=60000;
       req.setRequestHeader('Content-Type','application/json');
-      req.setRequestHeader('X-Fresh-Session',token);
+      if(!online)req.setRequestHeader('X-Fresh-Session',token);
       req.upload.onprogress=e=>{
         if(e.lengthComputable&&e.loaded<e.total)progress?.('正在上传照片 · '+Math.round(100*e.loaded/e.total)+'%');
       };
@@ -70,14 +55,14 @@ const Recognition=(()=>{
       req.onload=()=>{
         let data;
         try{data=JSON.parse(req.responseText)}catch{}
-        if(req.status===403){disconnect();return reject(failure(pairingError))}
+        if(req.status===403)return reject(failure(pairingError));
         if(req.status===413)return reject(failure('图片过大，请换一张较小的照片'));
         if(req.status<200||req.status>=300)return reject(failure(data?.error||'识别服务异常（'+req.status+'）'));
         if(!Array.isArray(data?.items))return reject(failure('收到的识别结果不完整，请重试'));
         resolve(data);
       };
       req.onabort=()=>reject(failure('已取消'));
-      req.onerror=()=>reject(failure((uploaded?'等待识别结果时连接中断。':'未能上传到电脑。')+reconnect));
+      req.onerror=()=>reject(failure((uploaded?'等待识别结果时连接中断。':'上传失败。')+reconnect));
       req.ontimeout=()=>reject(failure(uploaded?'等待识别结果超时，请稍后重试':'上传超时。'+reconnect));
       req.onloadend=()=>signal.removeEventListener('abort',abort);
       signal.addEventListener('abort',abort,{once:true});
@@ -85,7 +70,7 @@ const Recognition=(()=>{
     });
   }
   async function extract(task,body,signal,progress){
-    if(!token)throw failure(guidance);
+    if(!online&&!token)throw failure(guidance);
     const data=await send(task,body,signal,progress);
     return {...data,date:Fresh.validDate(data.date)?data.date:'',
       items:data.items.map(i=>{
@@ -144,5 +129,5 @@ const Recognition=(()=>{
     for(const ch of value)hash=Math.imul(hash^ch.charCodeAt(0),16777619);
     return (hash>>>0).toString(36);
   }
-  return {get connected(){return !!token},online,desktop,guidance,unlock,disconnect,extract,photo,receiptId,snapshot:jpeg};
+  return {connected:online||!!token,online,desktop,guidance,extract,photo,receiptId,snapshot:jpeg};
 })();

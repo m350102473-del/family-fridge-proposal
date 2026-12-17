@@ -358,10 +358,6 @@ input[type="time"]{font-size:17px;border-radius:11px;background:var(--sand);padd
 .connection{margin:10px 0 14px;background:#eef5ea;border-radius:18px;padding:15px}
 .connection strong{font-size:16px;color:var(--moss)}
 .connection p{font-size:14px;margin-top:4px;overflow-wrap:anywhere}
-#access-form{display:grid;gap:8px;margin-top:20px}
-#access-form label{font-size:14px;font-weight:600}
-#access-code{width:100%;border-radius:15px;background:white;border:1px solid #d5e3d6;padding:13px 16px}
-#access-error{min-height:18px;margin:0 0 4px;color:var(--error)}
 .sheet-body a.primary{display:flex;align-items:center;justify-content:center;text-decoration:none}
 
 /* The Mac viewfinder sits outside the scaled phone. Keep text on receipts readable. */
@@ -398,6 +394,16 @@ input[type="time"]{font-size:17px;border-radius:11px;background:var(--sand);padd
  #camera-message b{font-size:17px}
  #camera-message p{font-size:13px}
 }
+
+/* Embed a single phone screen, without the desktop controls or decorative case. */
+html[data-embed]{--top:0px;--bottom:14px}
+[data-embed] .studio{height:100dvh;background:transparent;display:grid;place-items:center}
+[data-embed] .studio::before,[data-embed] .studio-bar,[data-embed] .device::before,[data-embed] .device::after,[data-embed] #status,[data-embed] .bar{display:none}
+[data-embed] .device{position:relative;inset:auto;width:min(100%,430px);height:100dvh;margin:auto;padding:0;border-radius:0;background:white;box-shadow:none;transform:none}
+[data-embed] .glass{border-radius:0}
+[data-embed] .home-view{min-height:100%;padding-top:10px}
+[data-embed] .foot{padding-bottom:14px}
+[data-embed] .photo-page+.foot{position:sticky}
 </style>
 </head>
 <body>
@@ -517,12 +523,12 @@ const Fresh = (() => {
 
 </script>
 <script>'use strict';
-// The browser uses a local pairing token or an online access code, never the model key.
+// Online requests use the same-origin server. Only LAN sessions require a pairing token.
 const Recognition=(()=>{
   const online=!!document.querySelector('meta[name="fresh-online"]');
   let token=window.freshAuth||'';
   if(online){
-    try{token=sessionStorage.getItem('freshAccess')||''}catch{}
+    try{sessionStorage.removeItem('freshAccess')}catch{}
   }else if(location.protocol!=='file:'&&!token){
     const pair=/^#pair=([a-f0-9]{48})$/.exec(location.hash);
     try{
@@ -532,25 +538,10 @@ const Recognition=(()=>{
     if(pair)history.replaceState(null,'',location.pathname);
   }
   const desktop=online?!(navigator.userAgentData?.mobile||/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1):['localhost','127.0.0.1'].includes(location.hostname);
-  const guidance=online?'请输入识别访问码':location.protocol==='file:'?'请打开联网版使用千问':desktop?'请在电脑配置模型密钥并重启服务':'请扫描电脑页面上的「手机体验」二维码';
+  const guidance=location.protocol==='file:'?'请打开联网版使用千问':desktop?'请在电脑配置模型密钥并重启服务':'请扫描电脑页面上的「手机体验」二维码';
   const failure=hint=>Object.assign(new Error('无法识别'),{hint});
   const reconnect=online?'请检查网络后重试':desktop?'请确认电脑上的鲜有数服务已启动':'请确认电脑已唤醒、鲜有数仍在运行，手机和电脑连接同一 Wi-Fi';
-  const pairingError=online?'访问码已失效，请重新输入':desktop?'请刷新页面后重试':'手机配对已失效，请重新扫描电脑上的二维码';
-  function disconnect(){
-    if(!online)return;
-    token='';
-    try{sessionStorage.removeItem('freshAccess')}catch{}
-  }
-  async function unlock(value,signal){
-    if(!online)throw failure(guidance);
-    const code=value.toUpperCase().replace(/[\s-]/g,'');
-    if(!/^[A-Z0-9]{20}$/.test(code))throw failure('请输入完整的 20 位访问码');
-    const res=await fetch('/api/fridge?task=ready',{method:'POST',redirect:'error',headers:{'X-Fresh-Session':code},signal});
-    if(res.status!==204)throw failure(res.status===403?'访问码无效，请检查后重试':'识别服务暂不可用，请稍后重试');
-    if(signal.aborted)return;
-    token=code;
-    try{sessionStorage.setItem('freshAccess',code)}catch{}
-  }
+  const pairingError=online?'此页面无法发起识别，请打开在线版再试':desktop?'请刷新页面后重试':'手机配对已失效，请重新扫描电脑上的二维码';
   // Opening the iPhone camera backgrounds Safari. Reconnect to the Mac before
   // uploading. Only the inexpensive probe is retried, never a model request.
   async function readyForUpload(signal){
@@ -577,7 +568,7 @@ const Recognition=(()=>{
       req.open('POST',online?'/api/fridge?task='+task:'/api/extract/'+task);
       req.timeout=60000;
       req.setRequestHeader('Content-Type','application/json');
-      req.setRequestHeader('X-Fresh-Session',token);
+      if(!online)req.setRequestHeader('X-Fresh-Session',token);
       req.upload.onprogress=e=>{
         if(e.lengthComputable&&e.loaded<e.total)progress?.('正在上传照片 · '+Math.round(100*e.loaded/e.total)+'%');
       };
@@ -588,14 +579,14 @@ const Recognition=(()=>{
       req.onload=()=>{
         let data;
         try{data=JSON.parse(req.responseText)}catch{}
-        if(req.status===403){disconnect();return reject(failure(pairingError))}
+        if(req.status===403)return reject(failure(pairingError));
         if(req.status===413)return reject(failure('图片过大，请换一张较小的照片'));
         if(req.status<200||req.status>=300)return reject(failure(data?.error||'识别服务异常（'+req.status+'）'));
         if(!Array.isArray(data?.items))return reject(failure('收到的识别结果不完整，请重试'));
         resolve(data);
       };
       req.onabort=()=>reject(failure('已取消'));
-      req.onerror=()=>reject(failure((uploaded?'等待识别结果时连接中断。':'未能上传到电脑。')+reconnect));
+      req.onerror=()=>reject(failure((uploaded?'等待识别结果时连接中断。':'上传失败。')+reconnect));
       req.ontimeout=()=>reject(failure(uploaded?'等待识别结果超时，请稍后重试':'上传超时。'+reconnect));
       req.onloadend=()=>signal.removeEventListener('abort',abort);
       signal.addEventListener('abort',abort,{once:true});
@@ -603,7 +594,7 @@ const Recognition=(()=>{
     });
   }
   async function extract(task,body,signal,progress){
-    if(!token)throw failure(guidance);
+    if(!online&&!token)throw failure(guidance);
     const data=await send(task,body,signal,progress);
     return {...data,date:Fresh.validDate(data.date)?data.date:'',
       items:data.items.map(i=>{
@@ -662,7 +653,7 @@ const Recognition=(()=>{
     for(const ch of value)hash=Math.imul(hash^ch.charCodeAt(0),16777619);
     return (hash>>>0).toString(36);
   }
-  return {get connected(){return !!token},online,desktop,guidance,unlock,disconnect,extract,photo,receiptId,snapshot:jpeg};
+  return {connected:online||!!token,online,desktop,guidance,extract,photo,receiptId,snapshot:jpeg};
 })();
 
 </script>
@@ -681,7 +672,7 @@ const ib=(act,ico,label,value='',cls='')=>btn(act,icon(ico),'icon-btn '+cls,labe
 const mainBtn=(act,label,value='',disabled=false)=>btn(act,label,'primary','',value,disabled?'disabled':'');
 const secondary=(act,label,v='')=>btn(act,label,'secondary','',v);
 const brand=()=>'<div class="brand"><span class="logo">'+icon('Refrigerator',21)+'</span>鲜有数</div>';
-const key='freshknows.v11.1';
+const key='freshknows.v11.1'+(document.documentElement.hasAttribute('data-embed')?'.report':'');
 const initial=()=>({items:F.seeds(F.dateString()),settings:{mode:'off',time:'12:00',daily:false,system:false},asked:false,sent:{},last:''});
 let db;
 try{db=JSON.parse(localStorage.getItem(key));if(!Array.isArray(db?.items)||!db?.settings)db=initial()}catch{db=initial()}
@@ -769,54 +760,20 @@ function modelNote(){
  const label=Recognition.connected?'千问 3.8 Max · 经 AIHubMix 识别':'连接千问 3.8 Max';
  return btn('models',icon('Sparkles',15)+label+icon('Info',14),'model-note','模型与隐私');
 }
-let onAccess=null,accessJob=null;
-function requestAccess(next){
- if(!Recognition.online)return modelPanel();
- onAccess=next;
- sheet('开启智能识别','<div class="connection"><strong>'+icon('Sparkles',18)+' 千问 3.8 Max</strong><p>拍照、读小票和整理语音需要访问码。也可以直接手动添加食材。</p></div>'+
- '<form id="access-form"><label for="access-code">识别访问码</label>'+
- '<input id="access-code" type="password" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="输入 20 位访问码" maxlength="48" required>'+
- '<p class="warn" id="access-error" role="alert"></p>'+
- '<button type="submit" class="primary">验证访问码</button></form>'+
- '<p class="hint">访问码仅在当前标签页的会话中保存。照片和文字将通过 AIHubMix 发送给千问。请先遮挡个人信息。</p>','access');
- $('#access-code').focus({preventScroll:true});
-}
-async function authorize(){
- if(modal!=='access'||accessJob)return;
- const job=new AbortController();accessJob=job;
- const submit=$('#access-form button'),error=$('#access-error');
- submit.disabled=true;submit.textContent='正在验证…';error.textContent='';
- const timer=setTimeout(()=>job.abort(),12000);
- try{
-   await Recognition.unlock($('#access-code').value,job.signal);
-   if(job.signal.aborted)return;
-   const next=onAccess;
-   closeModal();
-   if(next)next();else toast('智能识别已开启');
- }catch(e){
-   if(error.isConnected)error.textContent=e.hint||'暂时无法验证，请检查网络后重试';
- }finally{
-   clearTimeout(timer);
-   if(accessJob===job)accessJob=null;
-   if(submit.isConnected){submit.disabled=false;submit.textContent='验证访问码'}
- }
-}
 function modelPanel(){
  const active=Recognition.connected;
- if(Recognition.online&&!active)return requestAccess();
  const file=location.protocol==='file:';
  sheet(active?'模型与隐私':'连接千问',
  '<div class="connection"><strong>'+icon('Sparkles',18)+' qwen3.8-max</strong><p>食材照、小票、语音转写和输入的文字由同一个千问多模态模型整理。</p></div>'+
  (active?'':'<p class="warn">'+Recognition.guidance+'。</p>')+
  '<p class="hint">电脑摄像头拍照后，点「确认识别」才会上传。手机拍照和选取照片后会直接上传。照片、示例、文字和语音转写会发至 AIHubMix，可能产生费用。请遮住小票里的个人信息。</p>'+
  '<p class="hint">语音由浏览器或系统键盘听写。补充清单时只附带待核对的食材名。确认后才写入当前浏览器的库存。</p>'+
- (file?'<p class="hint">在 Mac 上双击「启动手机体验.command」，再打开联网版。手机请扫描电脑页面右上角的二维码。</p><a class="primary" href="http://localhost:4178/">打开联网版</a>':mainBtn('close','知道了'))+
- (Recognition.online?btn('lockAccess','清除本页访问码','text-btn wide') :''),'models');
+ (file?'<p class="hint">在 Mac 上双击「启动手机体验.command」，再打开联网版。手机请扫描电脑页面右上角的二维码。</p><a class="primary" href="http://localhost:4178/">打开联网版</a>':mainBtn('close','知道了')),'models');
 }
 let textJob=null;
 async function collectText(input,source='语音'){
  if(textJob||!input.trim())return;
- if(!Recognition.connected)return requestAccess(()=>collectText(input,source));
+ if(!Recognition.connected)return modelPanel();
  const receipt=source==='小票';
  const field=$(receipt?'#bill-text':route==='voice'?'#speech':'#quick-text');
  const sendButton=$(receipt?'[data-act="readText"]':route==='voice'?'[data-act="parseSpeech"]':'#say button[type=submit]');
@@ -977,7 +934,7 @@ function go(view,keep=false){
 function resetFilters(){filter='all';zone='全部分区';query='';onlyIds=null}
 function origin(){go(previous==='list'?'list':'home')}
 function start(method,area='冷藏'){
- if(!Recognition.connected&&['voice','photo','receipt'].includes(method))return requestAccess(()=>start(method,area));
+ if(!Recognition.connected&&['voice','photo','receipt'].includes(method))return modelPanel();
  if(offset){offset=0;setTimeout(()=>toast('开始新录入，日期已回到今天'),140)}
  if(['home','list'].includes(route))previous=route;
  if(route==='add')area=addArea;
@@ -1000,7 +957,6 @@ function sheet(title,html,kind,exit='close'){
  $('#overlay .sheet-head button')?.focus({preventScroll:true});
 }
 function closeModal(){
- if(modal==='access'){accessJob?.abort();accessJob=null;onAccess=null}
  if(modal==='receiptText'){textJob?.abort();textJob=null}
  $('#overlay').replaceChildren();$('#page').inert=false;$('#nav').inert=false;modal='';
  if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});lastFocus=null;
@@ -1287,7 +1243,7 @@ const webcam=(()=>{
 })();
 async function photo(file,fromCamera=false){
  if(!file||route!=='photo'||photoWaiting)return;
- if(!Recognition.connected)return requestAccess(()=>photo(file,fromCamera));
+ if(!Recognition.connected)return modelPanel();
  if(file!=='retry'){
    clearPhoto(false);
    if(fromCamera)cameraFrame=file;
@@ -1397,7 +1353,6 @@ function action(a,v){
  case 'closeEditor':closeModal();if(!draft.length)origin();break;
  case 'menu':menu();break;
  case 'models':if(!textJob)modelPanel();break;
- case 'lockAccess':Recognition.disconnect();closeModal();toast('已清除本页访问码');break;
  case 'rules':showRules();break;
  case 'detail':detail(v);break;
  case 'detailBack':detail(focusId);break;
@@ -1445,7 +1400,7 @@ function action(a,v){
  case 'removeRow':draft.splice(editorIndex,1);closeModal();render(true);break;
  case 'commit':commit();break;
  case 'exampleText':$('#quick-text').value='一把菠菜，三个番茄，两根胡萝卜';collectText($('#quick-text').value,'文字示例');break;
- case 'supplement':if(!Recognition.connected)return requestAccess(()=>action('supplement'));voiceReturn=true;typed='';go('voice');break;
+ case 'supplement':if(!Recognition.connected)return modelPanel();voiceReturn=true;typed='';go('voice');break;
  case 'sampleVoice':sampleVoice();break;
  case 'record':speak();break;
  case 'parseSpeech':endRecording();collectText($('#speech').value);break;
@@ -1495,7 +1450,6 @@ document.addEventListener('input',e=>{
 document.addEventListener('submit',e=>{
  e.preventDefault();
  if(e.target.id==='say')collectText($('#quick-text').value,'文字');
- if(e.target.id==='access-form')authorize();
 });
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||$('#webcam').open)return;

@@ -344,10 +344,6 @@ input[type="time"]{font-size:17px;border-radius:11px;background:var(--sand);padd
 .connection{margin:10px 0 14px;background:#eef5ea;border-radius:18px;padding:15px}
 .connection strong{font-size:16px;color:var(--moss)}
 .connection p{font-size:14px;margin-top:4px;overflow-wrap:anywhere}
-#access-form{display:grid;gap:8px;margin-top:20px}
-#access-form label{font-size:14px;font-weight:600}
-#access-code{width:100%;border-radius:15px;background:white;border:1px solid #d5e3d6;padding:13px 16px}
-#access-error{min-height:18px;margin:0 0 4px;color:var(--error)}
 .sheet-body a.primary{display:flex;align-items:center;justify-content:center;text-decoration:none}
 
 /* The Mac viewfinder sits outside the scaled phone. Keep text on receipts readable. */
@@ -384,3 +380,13 @@ input[type="time"]{font-size:17px;border-radius:11px;background:var(--sand);padd
  #camera-message b{font-size:17px}
  #camera-message p{font-size:13px}
 }
+
+/* Embed a single phone screen, without the desktop controls or decorative case. */
+html[data-embed]{--top:0px;--bottom:14px}
+[data-embed] .studio{height:100dvh;background:transparent;display:grid;place-items:center}
+[data-embed] .studio::before,[data-embed] .studio-bar,[data-embed] .device::before,[data-embed] .device::after,[data-embed] #status,[data-embed] .bar{display:none}
+[data-embed] .device{position:relative;inset:auto;width:min(100%,430px);height:100dvh;margin:auto;padding:0;border-radius:0;background:white;box-shadow:none;transform:none}
+[data-embed] .glass{border-radius:0}
+[data-embed] .home-view{min-height:100%;padding-top:10px}
+[data-embed] .foot{padding-bottom:14px}
+[data-embed] .photo-page+.foot{position:sticky}

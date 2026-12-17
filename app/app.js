@@ -13,7 +13,7 @@ const ib=(act,ico,label,value='',cls='')=>btn(act,icon(ico),'icon-btn '+cls,labe
 const mainBtn=(act,label,value='',disabled=false)=>btn(act,label,'primary','',value,disabled?'disabled':'');
 const secondary=(act,label,v='')=>btn(act,label,'secondary','',v);
 const brand=()=>'<div class="brand"><span class="logo">'+icon('Refrigerator',21)+'</span>鲜有数</div>';
-const key='freshknows.v11.1';
+const key='freshknows.v11.1'+(document.documentElement.hasAttribute('data-embed')?'.report':'');
 const initial=()=>({items:F.seeds(F.dateString()),settings:{mode:'off',time:'12:00',daily:false,system:false},asked:false,sent:{},last:''});
 let db;
 try{db=JSON.parse(localStorage.getItem(key));if(!Array.isArray(db?.items)||!db?.settings)db=initial()}catch{db=initial()}
@@ -101,54 +101,20 @@ function modelNote(){
  const label=Recognition.connected?'千问 3.8 Max · 经 AIHubMix 识别':'连接千问 3.8 Max';
  return btn('models',icon('Sparkles',15)+label+icon('Info',14),'model-note','模型与隐私');
 }
-let onAccess=null,accessJob=null;
-function requestAccess(next){
- if(!Recognition.online)return modelPanel();
- onAccess=next;
- sheet('开启智能识别','<div class="connection"><strong>'+icon('Sparkles',18)+' 千问 3.8 Max</strong><p>拍照、读小票和整理语音需要访问码。也可以直接手动添加食材。</p></div>'+
- '<form id="access-form"><label for="access-code">识别访问码</label>'+
- '<input id="access-code" type="password" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="输入 20 位访问码" maxlength="48" required>'+
- '<p class="warn" id="access-error" role="alert"></p>'+
- '<button type="submit" class="primary">验证访问码</button></form>'+
- '<p class="hint">访问码仅在当前标签页的会话中保存。照片和文字将通过 AIHubMix 发送给千问。请先遮挡个人信息。</p>','access');
- $('#access-code').focus({preventScroll:true});
-}
-async function authorize(){
- if(modal!=='access'||accessJob)return;
- const job=new AbortController();accessJob=job;
- const submit=$('#access-form button'),error=$('#access-error');
- submit.disabled=true;submit.textContent='正在验证…';error.textContent='';
- const timer=setTimeout(()=>job.abort(),12000);
- try{
-   await Recognition.unlock($('#access-code').value,job.signal);
-   if(job.signal.aborted)return;
-   const next=onAccess;
-   closeModal();
-   if(next)next();else toast('智能识别已开启');
- }catch(e){
-   if(error.isConnected)error.textContent=e.hint||'暂时无法验证，请检查网络后重试';
- }finally{
-   clearTimeout(timer);
-   if(accessJob===job)accessJob=null;
-   if(submit.isConnected){submit.disabled=false;submit.textContent='验证访问码'}
- }
-}
 function modelPanel(){
  const active=Recognition.connected;
- if(Recognition.online&&!active)return requestAccess();
  const file=location.protocol==='file:';
  sheet(active?'模型与隐私':'连接千问',
  '<div class="connection"><strong>'+icon('Sparkles',18)+' qwen3.8-max</strong><p>食材照、小票、语音转写和输入的文字由同一个千问多模态模型整理。</p></div>'+
  (active?'':'<p class="warn">'+Recognition.guidance+'。</p>')+
  '<p class="hint">电脑摄像头拍照后，点「确认识别」才会上传。手机拍照和选取照片后会直接上传。照片、示例、文字和语音转写会发至 AIHubMix，可能产生费用。请遮住小票里的个人信息。</p>'+
  '<p class="hint">语音由浏览器或系统键盘听写。补充清单时只附带待核对的食材名。确认后才写入当前浏览器的库存。</p>'+
- (file?'<p class="hint">在 Mac 上双击「启动手机体验.command」，再打开联网版。手机请扫描电脑页面右上角的二维码。</p><a class="primary" href="http://localhost:4178/">打开联网版</a>':mainBtn('close','知道了'))+
- (Recognition.online?btn('lockAccess','清除本页访问码','text-btn wide') :''),'models');
+ (file?'<p class="hint">在 Mac 上双击「启动手机体验.command」，再打开联网版。手机请扫描电脑页面右上角的二维码。</p><a class="primary" href="http://localhost:4178/">打开联网版</a>':mainBtn('close','知道了')),'models');
 }
 let textJob=null;
 async function collectText(input,source='语音'){
  if(textJob||!input.trim())return;
- if(!Recognition.connected)return requestAccess(()=>collectText(input,source));
+ if(!Recognition.connected)return modelPanel();
  const receipt=source==='小票';
  const field=$(receipt?'#bill-text':route==='voice'?'#speech':'#quick-text');
  const sendButton=$(receipt?'[data-act="readText"]':route==='voice'?'[data-act="parseSpeech"]':'#say button[type=submit]');
@@ -309,7 +275,7 @@ function go(view,keep=false){
 function resetFilters(){filter='all';zone='全部分区';query='';onlyIds=null}
 function origin(){go(previous==='list'?'list':'home')}
 function start(method,area='冷藏'){
- if(!Recognition.connected&&['voice','photo','receipt'].includes(method))return requestAccess(()=>start(method,area));
+ if(!Recognition.connected&&['voice','photo','receipt'].includes(method))return modelPanel();
  if(offset){offset=0;setTimeout(()=>toast('开始新录入，日期已回到今天'),140)}
  if(['home','list'].includes(route))previous=route;
  if(route==='add')area=addArea;
@@ -332,7 +298,6 @@ function sheet(title,html,kind,exit='close'){
  $('#overlay .sheet-head button')?.focus({preventScroll:true});
 }
 function closeModal(){
- if(modal==='access'){accessJob?.abort();accessJob=null;onAccess=null}
  if(modal==='receiptText'){textJob?.abort();textJob=null}
  $('#overlay').replaceChildren();$('#page').inert=false;$('#nav').inert=false;modal='';
  if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});lastFocus=null;
@@ -619,7 +584,7 @@ const webcam=(()=>{
 })();
 async function photo(file,fromCamera=false){
  if(!file||route!=='photo'||photoWaiting)return;
- if(!Recognition.connected)return requestAccess(()=>photo(file,fromCamera));
+ if(!Recognition.connected)return modelPanel();
  if(file!=='retry'){
    clearPhoto(false);
    if(fromCamera)cameraFrame=file;
@@ -729,7 +694,6 @@ function action(a,v){
  case 'closeEditor':closeModal();if(!draft.length)origin();break;
  case 'menu':menu();break;
  case 'models':if(!textJob)modelPanel();break;
- case 'lockAccess':Recognition.disconnect();closeModal();toast('已清除本页访问码');break;
  case 'rules':showRules();break;
  case 'detail':detail(v);break;
  case 'detailBack':detail(focusId);break;
@@ -777,7 +741,7 @@ function action(a,v){
  case 'removeRow':draft.splice(editorIndex,1);closeModal();render(true);break;
  case 'commit':commit();break;
  case 'exampleText':$('#quick-text').value='一把菠菜，三个番茄，两根胡萝卜';collectText($('#quick-text').value,'文字示例');break;
- case 'supplement':if(!Recognition.connected)return requestAccess(()=>action('supplement'));voiceReturn=true;typed='';go('voice');break;
+ case 'supplement':if(!Recognition.connected)return modelPanel();voiceReturn=true;typed='';go('voice');break;
  case 'sampleVoice':sampleVoice();break;
  case 'record':speak();break;
  case 'parseSpeech':endRecording();collectText($('#speech').value);break;
@@ -827,7 +791,6 @@ document.addEventListener('input',e=>{
 document.addEventListener('submit',e=>{
  e.preventDefault();
  if(e.target.id==='say')collectText($('#quick-text').value,'文字');
- if(e.target.id==='access-form')authorize();
 });
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||$('#webcam').open)return;

@@ -2,7 +2,22 @@
 
 **[打开在线版](https://xianyoushu-fridge.vercel.app/)** · [返回立项提案](https://m350102473-del.github.io/family-fridge-proposal/)
 
-在线版可直接管理库存、手动录入和设置提醒。第一次使用拍照、小票、语音或文字识别时，输入原型维护者提供的 20 位访问码。访问码仅保存在当前标签页会话中，可通过「菜单 → 模型与隐私」清除。请勿输入模型 API 密钥。不同设备、浏览器和网址各自保存库存。
+在线版可直接拍照、识别小票和整理语音转写，无需访问码。打开页面不调用模型。点选示例或提交识别时会消耗服务端的模型额度。库存只保存在当前浏览器中。
+
+## 嵌入网页汇报
+
+[汇报专用页面](https://xianyoushu-fridge.vercel.app/embed.html) 隐藏了电脑预览框，与普通版分开保存演示库存。将这段 HTML 放入汇报的演示区域。
+
+```html
+<iframe
+  title="鲜有数 · 冰箱食材管理"
+  src="https://xianyoushu-fridge.vercel.app/embed.html"
+  allow="camera; microphone; fullscreen"
+  style="display:block;width:100%;max-width:390px;height:min(844px,90vh);margin:auto;border:0;border-radius:24px">
+</iframe>
+```
+
+建议使用 HTTPS。宿主页面需允许嵌入网页并向子页面开放摄像头、麦克风。受限时可从普通版链接在新窗口打开。浏览器若禁用了第三方存储，刷新时可能无法保留演示数据。提醒预览可以在嵌入页使用，系统通知受浏览器及页面权限限制。
 
 ## 在本机运行
 
@@ -30,14 +45,14 @@
 
 - 食材照片、小票图、文字和语音转写都经 [AIHubMix](https://aihubmix.com/model/qwen3.8-max) 请求同一个 qwen3.8-max。Mac 摄像头照片需要确认，手机拍照或选择本地文件后会直接上传。示例也会真实调用，可能产生费用。语音补充时会附带待确认的食材名。模型不接收整份库存，也不会直接写入库存。
 - 没有本地识别或预填结果。识别失败可保留输入重试，也可手动录入。识别可能有漏项，尤其是模糊或遮挡的内容，请核对数量、重量和规格。
-- 手机拍照后会先压缩图片，再检查与电脑的连接和配对，随后上传。连接检查失败会自动再试一次，不会自动重复请求模型。若提示配对失效，扫描电脑页面「手机体验」中新生成的二维码。若提示手机无法连接电脑，确认电脑已唤醒、服务仍在运行且两台设备在同一 Wi-Fi，再点「重试这张照片」。
+- 局域网版手机拍照后会先压缩图片，再检查与电脑的连接和配对，随后上传。连接检查失败会自动再试一次，不会自动重复请求模型。若提示配对失效，扫描电脑页面「手机体验」中新生成的二维码。若提示手机无法连接电脑，确认电脑已唤醒、服务仍在运行且两台设备在同一 Wi-Fi，再点「重试这张照片」。
 - 在 Mac 双击 **设置模型密钥.command** 即可更新本机 AIHubMix 密钥。该脚本只写入权限为 600 的隐藏文件 `.env.local`。请勿上传此文件或将其打包分享。更新已有密钥后下次请求生效，首次配置需要重启服务。
-- 在线版使用 Vercel 函数验证访问码、转发请求。本机版使用 Node 服务，手机和 Mac 之间使用局域网 HTTP，Mac 经 HTTPS 访问 AIHubMix。照片和小票原文不会写入应用的库存。**鲜有数.html** 可离线查看和手动管理库存，识别请用联网版。
+- 在线版只通过 Vercel 服务端调用固定模型，限制请求来源、任务类型、输入大小和并发数，并对短时高频操作限流。限流按函数实例生效，无法替代服务商的总额度设置。本机版使用 Node 服务，手机和 Mac 之间使用局域网 HTTP，Mac 经 HTTPS 访问 AIHubMix。照片和小票原文不会写入应用的库存。**鲜有数.html** 可离线查看和手动管理库存，识别请用联网版。
 - 20 种完整冷藏蔬菜按文档中的时长变色。其他食材可补充包装日期或自选检查日。颜色仅供提醒，食用前请自行判断。提醒只在页面运行时检查，系统通知需要兼容的浏览器和授权。
 
 ## 开发
 
-Vercel 部署目录为 `app/`。构建命令 `node tools/web.cjs` 将网页文件复制到 `public/`，服务端入口为 `api/fridge.js`。在生产环境设置敏感变量 `AIHUBMIX_API_KEY` 及 `FRESH_ACCESS_HASH`。后者是随机 20 位字母数字访问码转大写、去空格和连字符后的 SHA-256 十六进制摘要。任一项缺失时，智能识别保持关闭。构建后可运行 `node tests/online.cjs` 测试在线版验证流程。
+Vercel 部署目录为 `app/`。构建命令 `node tools/web.cjs` 将网页文件复制到 `public/`，服务端入口为 `api/fridge.js`。在生产环境设置服务端敏感变量 `AIHUBMIX_API_KEY` 并在服务商设置用量上限。不要把密钥放进静态文件、嵌入代码或 Git 仓库。构建后可运行 `node tests/online.cjs` 测试在线版和跨站嵌入流程。
 
 使用 Node.js 24 运行 `node server.cjs`。用 `node tests/logic.cjs` 和 `node tests/recognition.cjs` 测试规则及模型请求。浏览器测试使用 playwright-core 并拦截模型请求。用 `node tests/browser.cjs` 和 `node tests/camera.cjs` 在 Chrome 测试库存流程和虚拟摄像头，附加 `--webkit` 可在已安装的 Playwright WebKit 中测试。`node tools/build.cjs` 生成单文件库存页。可用 lucide 1.8.0 和 tools/data.cjs 更新图标与规则。
 
