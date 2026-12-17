@@ -1,0 +1,9 @@
+.private
+.env*
+.git
+public
+tests
+*.command
+手机体验.png
+鲜有数.html
+assets/sample.png

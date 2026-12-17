@@ -1,0 +1,17 @@
+{
+  "framework": null,
+  "buildCommand": "node tools/web.cjs",
+  "installCommand": "",
+  "outputDirectory": "public",
+  "functions": {"api/fridge.js": {"maxDuration": 55}},
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {"key": "Referrer-Policy", "value": "no-referrer"},
+        {"key": "X-Frame-Options", "value": "DENY"},
+        {"key": "X-Content-Type-Options", "value": "nosniff"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script>
+   if(location.hostname==='m350102473-del.github.io'&&location.pathname.startsWith('/family-fridge-proposal/app/')){
+     location.replace('https://xianyoushu-fridge.vercel.app/');
+   }
+  </script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f4f7f3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>鲜有数 · 我的冰箱</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23d9f5c7'/%3E%3Cpath d='M12 16h16M16 12v2m0 7v5M14 6h12q4 0 4 4v20q0 4-4 4H14q-4 0-4-4V10q0-4 4-4Z' fill='none' stroke='%23284d35' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+ <div class="studio">
+  <header class="studio-bar">
+   <div class="wordmark"><i></i>鲜有数 <small>INTERACTIVE PROTOTYPE</small></div>
+   <div id="tools"></div>
+  </header>
+  <div class="device" id="device">
+   <div class="glass" id="screen">
+    <div id="status" aria-hidden="true"></div>
+    <main id="page"></main>
+    <div id="nav"></div>
+    <div id="overlay"></div>
+    <div id="flash" aria-live="polite"></div>
+    <div class="bar" aria-hidden="true"></div>
+   </div>
+  </div>
+ </div>
+ <input type="file" hidden id="take" accept="image/*" capture="environment">
+ <input type="file" hidden id="upload" accept="image/*">
+ <dialog id="webcam" aria-labelledby="camera-title" aria-describedby="camera-tip">
+  <div class="camera-top">
+   <h2 id="camera-title">摄像头拍照</h2>
+   <select id="camera-source" aria-label="选择摄像头" hidden></select>
+   <button type="button" id="camera-close" class="icon-btn" aria-label="关闭摄像头"></button>
+  </div>
+  <div class="camera-stage">
+   <video id="camera-live" autoplay muted playsinline disablepictureinpicture aria-label="摄像头实时画面"></video>
+   <div class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+   <div id="camera-message" role="status"></div>
+  </div>
+  <div class="camera-bottom">
+   <p id="camera-tip" aria-live="polite"></p>
+   <div class="camera-actions">
+    <button id="camera-other" class="secondary" type="button">选择照片</button>
+    <button id="camera-primary" class="primary" type="button">拍照</button>
+   </div>
+  </div>
+ </dialog>
+ <script src="data.js"></script>
+ <script src="logic.js"></script>
+ <script src="recognition.js"></script>
+ <script src="app.js"></script>
+</body>
+</html>

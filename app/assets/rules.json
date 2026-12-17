@@ -1,0 +1,225 @@
+{
+  "version": "1.1",
+  "as_of": "2026-12-17",
+  "unit": "距放入日的自然日，当天为 0",
+  "scope": "家庭冰箱冷藏约 0～4℃，完整未切、未烹调的蔬菜。不同品种、包装及放入前的储存状况会影响实际状态。",
+  "purpose": "仅生成检查提醒，不能填充包装到期日，不能判定是否可食用。",
+  "sources": {
+    "A": {
+      "name": "人民日报",
+      "url": "https://paper.people.com.cn/rmrb/pc/content/202506/23/content_30081336.html"
+    },
+    "B": {
+      "name": "安安网",
+      "url": "https://www.anan.gov.cn/anan/mrkpnew/202002/7005447e1161444bad4ffcfc58925d54.shtml"
+    },
+    "C": {
+      "name": "内布拉斯加大学",
+      "url": "https://food.unl.edu/free-resource/food-storage/"
+    },
+    "D": {
+      "name": "Unlock Food",
+      "url": "https://www.unlockfood.ca/en/Articles/Cooking-Food-Preparation/How-to-store-vegetables-to-keep-them-fresh.aspx"
+    }
+  },
+  "rules": [
+    {
+      "name": "菠菜",
+      "aliases": [],
+      "reference": "不超过 3 天",
+      "base_days": 3,
+      "yellow_after_days": 1,
+      "red_after_days": 2,
+      "source": "A"
+    },
+    {
+      "name": "生菜",
+      "aliases": [],
+      "reference": "不超过 3 天",
+      "base_days": 3,
+      "yellow_after_days": 1,
+      "red_after_days": 2,
+      "source": "A"
+    },
+    {
+      "name": "油麦菜",
+      "aliases": [],
+      "reference": "不超过 3 天",
+      "base_days": 3,
+      "yellow_after_days": 1,
+      "red_after_days": 2,
+      "source": "A"
+    },
+    {
+      "name": "芦笋",
+      "aliases": [],
+      "reference": "3～4 天",
+      "base_days": 3,
+      "yellow_after_days": 1,
+      "red_after_days": 2,
+      "source": "C"
+    },
+    {
+      "name": "西兰花",
+      "aliases": [
+        "青花菜"
+      ],
+      "reference": "3～5 天",
+      "base_days": 3,
+      "yellow_after_days": 1,
+      "red_after_days": 2,
+      "source": "C"
+    },
+    {
+      "name": "花菜",
+      "aliases": [
+        "菜花",
+        "花椰菜"
+      ],
+      "reference": "3～5 天",
+      "base_days": 3,
+      "yellow_after_days": 1,
+      "red_after_days": 2,
+      "source": "C"
+    },
+    {
+      "name": "抱子甘蓝",
+      "aliases": [
+        "孢子甘蓝"
+      ],
+      "reference": "3～5 天",
+      "base_days": 3,
+      "yellow_after_days": 1,
+      "red_after_days": 2,
+      "source": "C"
+    },
+    {
+      "name": "带荚豌豆",
+      "aliases": [],
+      "reference": "3～5 天",
+      "base_days": 3,
+      "yellow_after_days": 1,
+      "red_after_days": 2,
+      "source": "D"
+    },
+    {
+      "name": "番茄",
+      "aliases": [
+        "西红柿"
+      ],
+      "reference": "4～5 天",
+      "base_days": 4,
+      "yellow_after_days": 2,
+      "red_after_days": 3,
+      "source": "B"
+    },
+    {
+      "name": "青椒",
+      "aliases": [],
+      "reference": "4～5 天",
+      "base_days": 4,
+      "yellow_after_days": 2,
+      "red_after_days": 3,
+      "source": "B"
+    },
+    {
+      "name": "茄子",
+      "aliases": [],
+      "reference": "4～5 天",
+      "base_days": 4,
+      "yellow_after_days": 2,
+      "red_after_days": 3,
+      "source": "B"
+    },
+    {
+      "name": "豆角",
+      "aliases": [],
+      "reference": "4～5 天",
+      "base_days": 4,
+      "yellow_after_days": 2,
+      "red_after_days": 3,
+      "source": "B"
+    },
+    {
+      "name": "黄瓜",
+      "aliases": [],
+      "reference": "4～5 天",
+      "base_days": 4,
+      "yellow_after_days": 2,
+      "red_after_days": 3,
+      "source": "B"
+    },
+    {
+      "name": "西葫芦",
+      "aliases": [],
+      "reference": "4～5 天",
+      "base_days": 4,
+      "yellow_after_days": 2,
+      "red_after_days": 3,
+      "source": "C"
+    },
+    {
+      "name": "鲜蘑菇",
+      "aliases": [],
+      "reference": "4～7 天",
+      "base_days": 4,
+      "yellow_after_days": 2,
+      "red_after_days": 3,
+      "source": "D"
+    },
+    {
+      "name": "小葱",
+      "aliases": [
+        "香葱"
+      ],
+      "reference": "7～10 天",
+      "base_days": 7,
+      "yellow_after_days": 3,
+      "red_after_days": 6,
+      "source": "D"
+    },
+    {
+      "name": "卷心菜",
+      "aliases": [
+        "圆白菜",
+        "包菜",
+        "结球甘蓝"
+      ],
+      "reference": "7～14 天",
+      "base_days": 7,
+      "yellow_after_days": 3,
+      "red_after_days": 6,
+      "source": "C"
+    },
+    {
+      "name": "芹菜",
+      "aliases": [],
+      "reference": "7～14 天",
+      "base_days": 7,
+      "yellow_after_days": 3,
+      "red_after_days": 6,
+      "source": "C"
+    },
+    {
+      "name": "胡萝卜（去缨）",
+      "aliases": [
+        "胡萝卜"
+      ],
+      "reference": "约 14 天",
+      "base_days": 14,
+      "yellow_after_days": 7,
+      "red_after_days": 13,
+      "source": "B"
+    },
+    {
+      "name": "甜菜根",
+      "aliases": [],
+      "reference": "14 天",
+      "base_days": 14,
+      "yellow_after_days": 7,
+      "red_after_days": 13,
+      "source": "D"
+    }
+  ],
+  "match": "规范菜名或明确同义词，确认适用条件后使用。包装到期日已确认时，优先使用包装规则。"
+}

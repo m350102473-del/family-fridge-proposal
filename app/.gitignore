@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.DS_Store
+.private/
+.vercel/
+public/
+手机体验.png
