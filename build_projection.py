@@ -1,10 +1,8 @@
-"""Build the self-contained HTML used for offline presentations."""
+"""Bundle the slides and their assets, keeping the live product iframe online."""
 
 from base64 import b64encode
-import json
 from pathlib import Path
 import re
-from urllib.parse import urlsplit
 
 
 ROOT = Path(__file__).resolve().parent
@@ -32,13 +30,6 @@ def build():
     page = re.sub(r'"(assets/[^"\n]+\.webp)"',
                   lambda m: '"' + data_url("image/webp", (ROOT / m[1]).read_bytes()) + '"', page)
 
-    frame = re.search(r'data-live-src="[^"]+" data-local-src="([^"]+)"', page)
-    local = urlsplit(frame[1])
-    demo = (ROOT / local.path).read_text()
-    # A data URL has no query string of its own.
-    query = json.dumps(local.query)
-    demo = demo.replace("new URLSearchParams(location.search)", f"new URLSearchParams({query})", 1)
-    page = page.replace(frame[0], 'src="' + data_url("text/html;charset=utf-8", demo.encode()) + '"', 1)
     (ROOT / "家庭冰箱投屏版.html").write_text(page)
 
 

@@ -16,6 +16,7 @@
   const mealTitle = document.getElementById('meal-title');
   const reason = document.getElementById('reason');
   const bar = document.querySelector('.topbar');
+  const phone = document.querySelector('.demo-phone');
   const readingStops = [slot, reason, ...document.querySelectorAll('main .chapter')];
   const wideMotion = matchMedia('(min-width: 701px) and (min-height: 500px) and (prefers-reduced-motion: no-preference)');
   const allowMotion = matchMedia('(min-height: 500px) and (prefers-reduced-motion: no-preference)');
@@ -29,20 +30,6 @@
   let mode = '', pendingMode = '', graphicsUnavailable = false, queuedEnter = false;
   let initialLayout = true;
   let readingStop, readingOffset = 0, viewport = '';
-
-  async function loadPhoneDemo() {
-    const demo = document.querySelector('.iphone-screen iframe[data-live-src]');
-    if (!demo) return; // The single-file edition already contains its demo.
-    const {localSrc, liveSrc} = demo.dataset;
-    let source = localSrc;
-    if (location.protocol !== 'file:' && navigator.onLine) {
-      try {
-        const response = await fetch(liveSrc, {method:'HEAD', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(2500)});
-        if (response.ok) source = liveSrc;
-      } catch { /* A local copy also works on networks that block the demo host. */ }
-    }
-    demo.src = source;
-  }
 
   // Both scenes project onto the same transparent canvas. Moving it to the
   // foreground figure lets the document title sit behind the real silhouette.
@@ -125,9 +112,19 @@
     const barHeight = bar.offsetHeight;
     if (size !== viewport && readingStop) {
       const limit = Math.max(0, readingStop.offsetHeight - innerHeight/2);
-      window.scrollTo({top:docY(readingStop)-barHeight+Math.min(readingOffset,limit),behavior:'instant'});
+      const offset = readingStop === phone
+        ? Math.min(0, (phone.offsetHeight + barHeight - innerHeight) / 2)
+        : Math.min(readingOffset,limit);
+      window.scrollTo({top:docY(readingStop)-barHeight+offset,behavior:'instant'});
     }
     viewport = size;
+    // The phone moves below the heading in portrait. Anchor it across projector changes.
+    const bounds = phone.getBoundingClientRect();
+    const middle = (innerHeight + barHeight) / 2;
+    if (bounds.top <= middle && bounds.bottom >= middle) {
+      readingStop = phone;
+      return;
+    }
     readingStop = null;
     for (const stop of readingStops) {
       const top = stop.getBoundingClientRect().top;
@@ -321,7 +318,6 @@
     },{rootMargin:'-30% 0px -63% 0px'});
     for (const link of chapterLinks) observer.observe(document.querySelector(link.hash));
   }
-  loadPhoneDemo();
   startScene();
   requestPaint();
 })();
